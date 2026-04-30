@@ -1,0 +1,8 @@
+﻿/target
+**/*.rs.bk
+*.pdb
+*.exe
+.DS_Store
+.env
+*.log
+node_modules/

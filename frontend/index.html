@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Trading Platform</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        .status { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Real-Time Trading Platform</h1>
+    <div id="status" class="status">Checking connection...</div>
+    <button onclick="placeOrder()">Place Test Order</button>
+    
+    <script>
+        async function checkHealth() {
+            try {
+                const response = await fetch('http://localhost:8080/health');
+                const data = await response.json();
+                document.getElementById('status').innerHTML = '✅ Connected to Trading Engine';
+                document.getElementById('status').style.color = 'green';
+            } catch(error) {
+                document.getElementById('status').innerHTML = '❌ Failed to connect to Trading Engine';
+                document.getElementById('status').style.color = 'red';
+            }
+        }
+        
+        async function placeOrder() {
+            const order = {
+                id: crypto.randomUUID(),
+                user_id: crypto.randomUUID(),
+                symbol: 'BTC/USDT',
+                side: 'Buy',
+                order_type: 'Limit',
+                price: 50000,
+                quantity: 1,
+                filled_quantity: 0,
+                status: 'Open',
+                timestamp: Date.now()
+            };
+            
+            try {
+                const response = await fetch('http://localhost:8080/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(order)
+                });
+                const data = await response.json();
+                alert('Order placed successfully!');
+            } catch(error) {
+                alert('Error placing order: ' + error);
+            }
+        }
+        
+        checkHealth();
+        setInterval(checkHealth, 5000);
+    </script>
+</body>
+</html>
